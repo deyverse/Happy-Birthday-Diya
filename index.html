@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎀 A Special Surprise for Diya</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at top, #2a1b3d 0%, #161026 55%, #0d1117 100%);
+      color: #f3eafc;
+      font-family: 'Segoe UI', 'Courier New', sans-serif;
+      overflow-x: hidden;
+      padding: 1rem;
+    }
+
+    canvas#confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .card {
+      position: relative;
+      z-index: 2;
+      background: rgba(28, 22, 43, 0.92);
+      padding: 2rem 1.6rem;
+      border-radius: 22px;
+      border: 1.5px solid rgba(255, 182, 193, 0.35);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55), 0 0 35px rgba(255, 126, 179, 0.18);
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      transition: all 0.5s ease;
+    }
+
+    /* Music toggle pill */
+    .music-btn {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      background: rgba(255, 126, 179, 0.22);
+      border: 1px solid rgba(255, 182, 193, 0.5);
+      color: #fff;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      display: none;
+    }
+
+    /* Step 1: Lock Screen */
+    .lock-icon {
+      font-size: 2.8rem;
+      margin-bottom: 0.4rem;
+      animation: gentleBounce 2s infinite;
+    }
+
+    @keyframes gentleBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, #ff9a9e, #fad0c4, #fbc2eb);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.35rem;
+    }
+
+    .subtitle {
+      font-size: 0.88rem;
+      color: #c8b8db;
+      margin-bottom: 1.2rem;
+    }
+
+    .pass-input {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255, 182, 193, 0.4);
+      background: rgba(13, 10, 22, 0.85);
+      color: #ffb6c1;
+      font-size: 1.05rem;
+      text-align: center;
+      letter-spacing: 2px;
+      outline: none;
+    }
+
+    .pass-input:focus {
+      border-color: #ff7eb3;
+      box-shadow: 0 0 14px rgba(255, 126, 179, 0.35);
+    }
+
+    #errorMsg {
+      color: #ff7b72;
+      font-size: 0.82rem;
+      min-height: 1.3rem;
+      margin-top: 0.45rem;
+    }
+
+    .hint-text {
+      margin-top: 0.85rem;
+      font-size: 0.78rem;
+      color: #a898bd;
+    }
+
+    .btn {
+      margin-top: 0.8rem;
+      width: 100%;
+      padding: 0.82rem 1.2rem;
+      background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.98rem;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(255, 117, 140, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(255, 117, 140, 0.48); }
+    .btn:active { transform: scale(0.97); }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .shake { animation: shake 0.38s ease; }
+
+    /* Step 2: Gift Box Reveal */
+    #giftScreen {
+      display: none;
+      padding: 1.2rem 0;
+      animation: fadeIn 0.6s ease forwards;
+    }
+
+    .gift-box {
+      font-size: 5.5rem;
+      cursor: pointer;
+      display: inline-block;
+      margin: 0.8rem 0;
+      animation: giftWiggle 1.4s ease-in-out infinite;
+      filter: drop-shadow(0 0 18px rgba(255, 126, 179, 0.55));
+    }
+
+    @keyframes giftWiggle {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-10deg) scale(1.06); }
+      40% { transform: rotate(10deg) scale(1.06); }
+      60% { transform: rotate(-6deg) scale(1.03); }
+      80% { transform: rotate(6deg) scale(1.03); }
+    }
+
+    /* Step 3: Birthday Card + Slideshow */
+    #birthdayContent {
+      display: none;
+      animation: popIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.85) translateY(15px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slideshow {
+      position: relative;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2.5px solid #ff9a9e;
+      box-shadow: 0 0 24px rgba(255, 126, 179, 0.35);
+      background: #120c1f;
+      margin: 0.9rem 0 0.5rem;
+    }
+
+    .slides img {
+      width: 100%;
+      height: 300px;
+      object-fit: cover;
+      object-position: center 20%;
+      display: none;
+      animation: fadeSlide 0.55s ease;
+    }
+
+    .slides img.active { display: block; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0.35; transform: scale(1.03); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .caption {
+      font-size: 0.85rem;
+      color: #ffd6e7;
+      font-style: italic;
+      min-height: 1.4rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(28, 22, 43, 0.65);
+      color: #fff;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.05rem;
+    }
+    .nav-btn:hover { background: rgba(255, 126, 179, 0.85); }
+    .prev { left: 8px; }
+    .next { right: 8px; }
+
+    .dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 0.9rem;
+    }
+
+    .dot-ind {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4e3d66;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+
+    .dot-ind.active {
+      background: #ff7eb3;
+      width: 20px;
+      border-radius: 99px;
+    }
+
+    .message-box {
+      background: rgba(13, 10, 22, 0.6);
+      border: 1px dashed rgba(255, 182, 193, 0.4);
+      border-radius: 14px;
+      padding: 0.95rem 1rem;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: #f4ecf8;
+      margin-bottom: 0.6rem;
+      min-height: 84px;
+    }
+
+    .floater {
+      position: fixed;
+      bottom: -35px;
+      font-size: 1.45rem;
+      pointer-events: none;
+      z-index: 5;
+      animation: floatUp 4.5s ease-in forwards;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 0.95; }
+      100% { transform: translateY(-108vh) scale(1.25); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+  <button class="music-btn" id="musicBtn" onclick="toggleMusic()">🎵 Music: ON</button>
+
+  <div class="card" id="card">
+    <!-- Step 1: Secret Password Lock Screen -->
+    <div id="lockScreen">
+      <div class="lock-icon">🔐</div>
+      <div class="title">Secret Birthday Vault</div>
+      <div class="subtitle">Only Diya knows the key to unlock this ✨</div>
+
+      <input
+        type="password"
+        id="passInput"
+        class="pass-input"
+        placeholder="Enter password..."
+        onkeydown="if(event.key === 'Enter') unlockVault()"
+      >
+      <div id="errorMsg"></div>
+
+      <button class="btn" onclick="unlockVault()">🔓 Open Vault</button>
+      <div class="hint-text">Hint: Who is turning 21 today? (No spaces) 🎂</div>
+    </div>
+
+    <!-- Step 2: Gift Box Surprise -->
+    <div id="giftScreen">
+      <div class="title">Yay! You Unlocked It! 🎉</div>
+      <div class="subtitle">Tap the gift box to open your surprise...</div>
+      <div class="gift-box" onclick="openGift()">🎁</div>
+    </div>
+
+    <!-- Step 3: Full Birthday Card + 6-Photo Slideshow -->
+    <div id="birthdayContent">
+      <div class="title">Happy 21st Birthday, Diya! 🎂💖</div>
+
+      <div class="slideshow">
+        <div class="slides" id="slidesContainer">
+          <img src="Diya_0.jpg" class="active" alt="Birthday Crown" data-caption="Our birthday queen wearing her crown 👑">
+          <img src="Diya_1.jpg" alt="Outdoor Smile" data-caption="Always keep smiling just like this ✨">
+          <img src="Diya_2.jpg" alt="Best Sibling Duo" data-caption="Best sibling duo forever 😎">
+          <img src="Diya_3.jpg" alt="Priceless Memories" data-caption="Making priceless memories every year 💖">
+          <img src="Diya_4.jpg" alt="Maroon Outfit Selfie" data-caption="Looking gorgeous as always! 🌹">
+          <img src="Diya_5.jpg" alt="Floral Selfie" data-caption="One of our cutest selfies together 💕">
+        </div>
+        <button class="nav-btn prev" onclick="changeSlide(-1)">&#10094;</button>
+        <button class="nav-btn next" onclick="changeSlide(1)">&#10095;</button>
+      </div>
+
+      <div class="caption" id="photoCaption">Our birthday queen wearing her crown 👑</div>
+      <div class="dots" id="dotsContainer"></div>
+
+      <div class="message-box" id="typedMessage"></div>
+
+      <button class="btn" onclick="celebrateMore()">🎉 Pop More Confetti</button>
+    </div>
+  </div>
+
+  <script>
+    // 🔑 Secret password (case-insensitive)
+    const SECRET_PASS = "Diyaisnow21";
+
+    const fullMessage =
+      "Happy 21st Birthday to the sweetest sister in the world! 🎀 Thank you for all the laughter, love, and crazy memories. May your new year be filled with endless happiness, good health, and every dream coming true. Love you always! ❤️";
+
+    // --- Cute Built-in Music Box ("Happy Birthday") ---
+    let audioCtx = null;
+    let musicPlaying = false;
+    let melodyTimer = null;
+
+    const N = {
+      C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23,
+      G4: 392.00, A4: 440.00, Bb4: 466.16, C5: 523.25
+    };
+
+    const hbdMelody = [
+      [N.C4, 0.35], [N.C4, 0.25], [N.D4, 0.55], [N.C4, 0.55], [N.F4, 0.55], [N.E4, 0.95],
+      [N.C4, 0.35], [N.C4, 0.25], [N.D4, 0.55], [N.C4, 0.55], [N.G4, 0.55], [N.F4, 0.95],
+      [N.C4, 0.35], [N.C4, 0.25], [N.C5, 0.55], [N.A4, 0.55], [N.F4, 0.55], [N.E4, 0.55], [N.D4, 0.85],
+      [N.Bb4, 0.35], [N.Bb4, 0.25], [N.A4, 0.55], [N.F4, 0.55], [N.G4, 0.55], [N.F4, 1.1]
+    ];
+
+    function playNote(freq, startTime, duration) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, startTime);
+
+      gain.gain.setValueAtTime(0.001, startTime);
+      gain.gain.exponentialRampToValueAtTime(0.16, startTime + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + duration + 0.05);
+    }
+
+    function playMelodyLoop() {
+      if (!musicPlaying) return;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      let t = audioCtx.currentTime + 0.08;
+      let total = 0;
+      hbdMelody.forEach(([freq, dur]) => {
+        playNote(freq, t, dur);
+        t += dur + 0.05;
+        total += dur + 0.05;
+      });
+      melodyTimer = setTimeout(playMelodyLoop, total * 1000 + 600);
+    }
+
+    function toggleMusic() {
+      const btn = document.getElementById('musicBtn');
+      musicPlaying = !musicPlaying;
+      if (musicPlaying) {
+        btn.textContent = '🎵 Music: ON';
+        playMelodyLoop();
+      } else {
+        btn.textContent = '🔇 Music: OFF';
+        clearTimeout(melodyTimer);
+      }
+    }
+
+    // --- Step 1: Unlock Vault ---
+    function unlockVault() {
+      const val = document.getElementById('passInput').value.trim().toLowerCase();
+      const card = document.getElementById('card');
+      const err = document.getElementById('errorMsg');
+
+      if (val === SECRET_PASS.toLowerCase()) {
+        document.getElementById('lockScreen').style.display = 'none';
+        document.getElementById('giftScreen').style.display = 'block';
+        document.getElementById('musicBtn').style.display = 'block';
+        musicPlaying = true;
+        playMelodyLoop();
+      } else {
+        err.textContent = 'Oops, wrong password! Try again 😉';
+        card.classList.remove('shake');
+        void card.offsetWidth;
+        card.classList.add('shake');
+      }
+    }
+
+    // --- Step 2: Open Gift Box ---
+    function openGift() {
+      document.getElementById('giftScreen').style.display = 'none';
+      document.getElementById('birthdayContent').style.display = 'block';
+      celebrateMore();
+      resetAutoSlide();
+      typeWriter();
+    }
+
+    // --- Typewriter Message ---
+    let charIdx = 0;
+    function typeWriter() {
+      if (charIdx < fullMessage.length) {
+        document.getElementById('typedMessage').textContent += fullMessage.charAt(charIdx);
+        charIdx++;
+        setTimeout(typeWriter, 32);
+      }
+    }
+
+    // --- Slideshow ---
+    const slides = document.querySelectorAll('#slidesContainer img');
+    const dotsContainer = document.getElementById('dotsContainer');
+    const captionEl = document.getElementById('photoCaption');
+    let currentSlide = 0;
+    let slideTimer = null;
+
+    slides.forEach((_, idx) => {
+      const dot = document.createElement('span');
+      dot.className = 'dot-ind' + (idx === 0 ? ' active' : '');
+      dot.onclick = () => showSlide(idx);
+      dotsContainer.appendChild(dot);
+    });
+
+    function showSlide(index) {
+      slides[currentSlide].classList.remove('active');
+      dotsContainer.children[currentSlide].classList.remove('active');
+      currentSlide = (index + slides.length) % slides.length;
+      slides[currentSlide].classList.add('active');
+      dotsContainer.children[currentSlide].classList.add('active');
+      captionEl.textContent = slides[currentSlide].dataset.caption;
+    }
+
+    function changeSlide(step) {
+      showSlide(currentSlide + step);
+      resetAutoSlide();
+    }
+
+    function resetAutoSlide() {
+      clearInterval(slideTimer);
+      slideTimer = setInterval(() => showSlide(currentSlide + 1), 3500);
+    }
+
+    // --- Confetti & Floating Hearts ---
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let animId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function celebrateMore() {
+      launchConfetti();
+      spawnFloaters();
+    }
+
+    function launchConfetti() {
+      const colors = ['#ff758c', '#ff7eb3', '#ffd166', '#a5d6ff', '#d2a8ff', '#6ee7b7'];
+      for (let i = 0; i < 130; i++) {
+        particles.push({
+          x: window.innerWidth / 2,
+          y: window.innerHeight / 2,
+          w: Math.random() * 9 + 4,
+          h: Math.random() * 5 + 3,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 16,
+          vy: (Math.random() - 0.72) * 18,
+          gravity: 0.3,
+          angle: Math.random() * 360,
+          spin: (Math.random() - 0.5) * 12,
+          alpha: 1
+        });
+      }
+      if (!animId) updateConfetti();
+    }
+
+    function updateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.angle += p.spin;
+        p.alpha -= 0.008;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(p.alpha, 0);
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.angle * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+
+      particles = particles.filter((p) => p.alpha > 0 && p.y < canvas.height + 40);
+      if (particles.length > 0) {
+        animId = requestAnimationFrame(updateConfetti);
+      } else {
+        animId = null;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    function spawnFloaters() {
+      const icons = ['💖', '🎀', '✨', '🎂', '🎉', '🎈', '🌸'];
+      for (let i = 0; i < 14; i++) {
+        setTimeout(() => {
+          const el = document.createElement('div');
+          el.className = 'floater';
+          el.textContent = icons[Math.floor(Math.random() * icons.length)];
+          el.style.left = Math.random() * 90 + 5 + 'vw';
+          el.style.animationDuration = (Math.random() * 1.8 + 3.2) + 's';
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 5200);
+        }, i * 160);
+      }
+    }
+  </script>
+</body>
+</html>
